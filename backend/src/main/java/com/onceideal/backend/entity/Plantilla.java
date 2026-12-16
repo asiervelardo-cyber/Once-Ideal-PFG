@@ -11,6 +11,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ManyToOne;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -23,8 +25,6 @@ import java.util.Set;
 // Cambio respecto al modelo de la tercera entrega:
 // - formacion: la formación elegida en la pantalla de plantilla (4-3-3, 4-4-2...).
 //
-// PENDIENTE: la relación con Usuario (id_usuario) y con Tactica (tabla USA)
-// se añaden cuando se creen esas entidades.
 @Entity
 @Table(name = "plantilla")
 @Getter
@@ -42,6 +42,11 @@ public class Plantilla {
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDate fechaCreacion;
 
+    // Relación CREA (N:1): cada plantilla pertenece a un usuario
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_usuario", nullable = false)
+    private Usuario usuario;
+
     @Enumerated(EnumType.STRING)
     @Column(length = 30)
     private Formacion formacion;
@@ -56,4 +61,14 @@ public class Plantilla {
             inverseJoinColumns = @JoinColumn(name = "id_jugador")
     )
     private Set<Jugador> jugadores = new HashSet<>();
+
+    // Relación USA (N:M): una plantilla usa una o varias tácticas
+    // y una táctica puede usarse en muchas plantillas.
+    @ManyToMany
+    @JoinTable(
+            name = "usa",
+            joinColumns = @JoinColumn(name = "id_plantilla"),
+            inverseJoinColumns = @JoinColumn(name = "id_tactica")
+    )
+    private Set<Tactica> tacticas = new HashSet<>();
 }
